@@ -21,9 +21,18 @@ jobs:
           gradle-version: 8.7
 
       - name: Build APK
-        run: gradle assembleRelease --no-daemon
+        run: |
+          FILE=$(find . -name settings.gradle.kts -not -path "./.git/*" | head -n 1)
+          if [ -z "$FILE" ]; then
+            echo "settings.gradle.kts bulunamadi, dosyalar repoya yuklenmemis"
+            exit 1
+          fi
+          DIR=$(dirname "$FILE")
+          echo "Proje klasoru: $DIR"
+          cd "$DIR"
+          gradle assembleRelease --no-daemon
 
       - uses: actions/upload-artifact@v4
         with:
           name: ULVA-Launcher-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: "**/app/build/outputs/apk/release/*.apk"
